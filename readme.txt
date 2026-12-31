@@ -1,6 +1,7 @@
 === ZainCash Payment Gateway v2 for WooCommerce ===
 Contributors: Nader Abdulla Al-Jaf
 Developer Phone: +9647507408879
+Developer Email: eng.nadirabdulla@gmail.com
 Requires at least: 6.0
 Tested up to: 6.7
 Requires PHP: 7.4

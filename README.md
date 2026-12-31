@@ -4,6 +4,7 @@ An open-source WooCommerce payment gateway plugin integrating directly with **Za
 
 - **Author:** Nader Abdulla Al-Jaf
 - **Contact:** `+9647507408879`
+- **Email:** `eng.nadirabdulla@gmail.com`
 - **License:** GPLv2 or later
 
 ## Features

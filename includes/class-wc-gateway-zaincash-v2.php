@@ -497,6 +497,17 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 				</tbody>
 			</table>
 		</div>
+		<div style="margin-top:14px;padding:12px 18px;background:#fff;border:1px solid #ccd0d4;border-radius:6px;max-width:860px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+			<div>
+				<strong><?php esc_html_e( 'Plugin Developer:', 'zaincash-v2-woocommerce' ); ?></strong>
+				<span>Nader Abdulla Al-Jaf</span>
+			</div>
+			<div style="display:flex;flex-wrap:wrap;gap:16px;">
+				<span><strong><?php esc_html_e( 'Phone:', 'zaincash-v2-woocommerce' ); ?></strong> <a href="tel:+9647507408879">+9647507408879</a></span>
+				<span><strong><?php esc_html_e( 'Email:', 'zaincash-v2-woocommerce' ); ?></strong> <a href="mailto:eng.nadirabdulla@gmail.com">eng.nadirabdulla@gmail.com</a></span>
+				<span><a href="https://github.com/nkhayatei/zaincash-v2-woocommerce" target="_blank" rel="noopener noreferrer">GitHub</a></span>
+			</div>
+		</div>
 		<?php
 	}
 

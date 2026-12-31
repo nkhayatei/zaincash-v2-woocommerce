@@ -3,7 +3,7 @@
  * Plugin Name: ZainCash Payment Gateway v2 for WooCommerce
  * Plugin URI: https://github.com/nkhayatei/zaincash-v2-woocommerce
  * Description: Direct WooCommerce integration for ZainCash Payment Gateway API v2 (OAuth2, JWT verification, Inquiry API, Webhook, and Checkout Blocks support).
- * Version: 1.0.7
+ * Version: 1.0.8
  * Author: Nader Abdulla Al-Jaf
  * Author URI: tel:+9647507408879
  * Requires at least: 6.0
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZC_V2_WC_VERSION', '1.0.7' );
+define( 'ZC_V2_WC_VERSION', '1.0.8' );
 define( 'ZC_V2_WC_PLUGIN_FILE', __FILE__ );
 define( 'ZC_V2_WC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZC_V2_WC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -109,7 +109,8 @@ add_filter(
 	'plugin_row_meta',
 	function ( $links, $file ) {
 		if ( plugin_basename( __FILE__ ) === $file ) {
-			$links[] = '<a href="tel:+9647507408879">' . esc_html__( 'Developer Support: +9647507408879', 'zaincash-v2-woocommerce' ) . '</a>';
+			$links[] = '<a href="tel:+9647507408879">' . esc_html__( 'Tel: +9647507408879', 'zaincash-v2-woocommerce' ) . '</a>';
+			$links[] = '<a href="mailto:eng.nadirabdulla@gmail.com">eng.nadirabdulla@gmail.com</a>';
 		}
 		return $links;
 	},
