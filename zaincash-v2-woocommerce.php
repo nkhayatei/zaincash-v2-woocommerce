@@ -3,7 +3,7 @@
  * Plugin Name: ZainCash Payment Gateway v2 for WooCommerce
  * Plugin URI: https://github.com/nkhayatei/zaincash-v2-woocommerce
  * Description: Direct WooCommerce integration for ZainCash Payment Gateway API v2 (OAuth2, JWT verification, Inquiry API, Webhook, and Checkout Blocks support).
- * Version: 1.0.9
+ * Version: 1.0.10
  * Author: Nader Abdulla Al-Jaf
  * Author URI: tel:+9647507408879
  * Requires at least: 6.0
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ZC_V2_WC_VERSION', '1.0.9' );
+define( 'ZC_V2_WC_VERSION', '1.0.10' );
 define( 'ZC_V2_WC_PLUGIN_FILE', __FILE__ );
 define( 'ZC_V2_WC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ZC_V2_WC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

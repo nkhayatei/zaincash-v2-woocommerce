@@ -47,6 +47,9 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 	public $iqd_rounding;
 
 	/** @var string */
+	public $usd_exchange_notice;
+
+	/** @var string */
 	public $oauth_scope;
 
 	/** @var string */
@@ -73,7 +76,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 
 		$this->enabled              = $this->get_option( 'enabled', 'no' );
 		$this->title                = $this->get_option( 'title', __( 'ZainCash', 'zaincash-v2-woocommerce' ) );
-		$this->description          = $this->get_option( 'description', __( 'Pay securely with your ZainCash wallet (IQD). Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ) );
+		$this->description          = $this->get_option( 'description', __( 'Pay securely with your ZainCash wallet (IQD).', 'zaincash-v2-woocommerce' ) );
 		$this->icon_type            = $this->get_option( 'icon_type', 'svg' );
 		$this->button_style         = $this->get_option( 'button_style', 'primary' );
 		$this->use_zain_font        = 'yes' === $this->get_option( 'use_zain_font', 'yes' );
@@ -90,6 +93,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 		$this->allow_usd_conversion = 'yes' === $this->get_option( 'allow_usd_conversion', 'yes' );
 		$this->usd_to_iqd_rate      = (float) $this->get_option( 'usd_to_iqd_rate', '1310' );
 		$this->iqd_rounding         = $this->get_option( 'iqd_rounding', 'nearest_1' );
+		$this->usd_exchange_notice  = (string) $this->get_option( 'usd_exchange_notice', __( 'Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ) );
 		$this->service_type         = $this->get_option( 'service_type', 'Order' );
 		$this->gateway_language    = $this->get_option( 'gateway_language', 'auto' );
 		$this->send_customer_phone = 'yes' === $this->get_option( 'send_customer_phone', 'no' );
@@ -144,7 +148,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 				'title'       => __( 'Description', 'zaincash-v2-woocommerce' ),
 				'type'        => 'textarea',
 				'description' => __( 'Description shown under ZainCash at checkout.', 'zaincash-v2-woocommerce' ),
-				'default'     => __( 'Pay securely with your ZainCash wallet (IQD). Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ),
+				'default'     => __( 'Pay securely with your ZainCash wallet (IQD).', 'zaincash-v2-woocommerce' ),
 				'desc_tip'    => true,
 			),
 			'icon_type'           => array(
@@ -283,6 +287,12 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 					'nearest_250' => __( 'Nearest 250 IQD', 'zaincash-v2-woocommerce' ),
 					'ceil_250'    => __( 'Round up to next 250 IQD', 'zaincash-v2-woocommerce' ),
 				),
+			),
+			'usd_exchange_notice' => array(
+				'title'       => __( 'USD Exchange Rate Notice', 'zaincash-v2-woocommerce' ),
+				'type'        => 'textarea',
+				'description' => __( 'Displayed separately after the Description and before the converted IQD amount when store currency is USD.', 'zaincash-v2-woocommerce' ),
+				'default'     => __( 'Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ),
 			),
 			'service_type'        => array(
 				'title'       => __( 'Service Type', 'zaincash-v2-woocommerce' ),
@@ -670,22 +680,32 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 	 * @return string
 	 */
 	public function get_description() {
-		$desc = parent::get_description();
-		if ( 'USD' === get_woocommerce_currency() && $this->allow_usd_conversion && $this->usd_to_iqd_rate > 0 && function_exists( 'WC' ) && WC()->cart ) {
-			$cart_total = (float) WC()->cart->get_total( 'edit' );
-			if ( $cart_total > 0 ) {
-				$iqd = $this->convert_to_iqd_amount( $cart_total, 'USD' );
-				if ( $iqd > 0 ) {
-					$desc .= "\n" . sprintf(
-						/* translators: 1: formatted IQD amount, 2: exchange rate */
-						__( 'Equivalent amount charged via ZainCash: %1$s IQD (Rate: 1 USD = %2$s IQD).', 'zaincash-v2-woocommerce' ),
-						number_format_i18n( $iqd ),
-						number_format_i18n( $this->usd_to_iqd_rate )
-					);
+		$parts = array();
+		$desc  = trim( (string) parent::get_description() );
+		if ( '' !== $desc ) {
+			$parts[] = $desc;
+		}
+		if ( 'USD' === get_woocommerce_currency() && $this->allow_usd_conversion && $this->usd_to_iqd_rate > 0 ) {
+			$notice = trim( (string) $this->usd_exchange_notice );
+			if ( '' !== $notice ) {
+				$parts[] = $notice;
+			}
+			if ( function_exists( 'WC' ) && WC()->cart ) {
+				$cart_total = (float) WC()->cart->get_total( 'edit' );
+				if ( $cart_total > 0 ) {
+					$iqd = $this->convert_to_iqd_amount( $cart_total, 'USD' );
+					if ( $iqd > 0 ) {
+						$parts[] = sprintf(
+							/* translators: 1: formatted IQD amount, 2: exchange rate */
+							__( 'Equivalent amount charged via ZainCash: %1$s IQD (Rate: 1 USD = %2$s IQD).', 'zaincash-v2-woocommerce' ),
+							number_format_i18n( $iqd ),
+							number_format_i18n( $this->usd_to_iqd_rate )
+						);
+					}
 				}
 			}
 		}
-		return $desc;
+		return implode( "\n\n", $parts );
 	}
 
 	/**
