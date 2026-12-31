@@ -73,7 +73,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 
 		$this->enabled              = $this->get_option( 'enabled', 'no' );
 		$this->title                = $this->get_option( 'title', __( 'ZainCash', 'zaincash-v2-woocommerce' ) );
-		$this->description          = $this->get_option( 'description', __( 'Pay securely using your ZainCash mobile wallet.', 'zaincash-v2-woocommerce' ) );
+		$this->description          = $this->get_option( 'description', __( 'Pay securely with your ZainCash wallet (IQD). Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ) );
 		$this->icon_type            = $this->get_option( 'icon_type', 'svg' );
 		$this->button_style         = $this->get_option( 'button_style', 'primary' );
 		$this->use_zain_font        = 'yes' === $this->get_option( 'use_zain_font', 'yes' );
@@ -144,7 +144,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 				'title'       => __( 'Description', 'zaincash-v2-woocommerce' ),
 				'type'        => 'textarea',
 				'description' => __( 'Description shown under ZainCash at checkout.', 'zaincash-v2-woocommerce' ),
-				'default'     => __( 'Pay securely with your ZainCash wallet (IQD).', 'zaincash-v2-woocommerce' ),
+				'default'     => __( 'Pay securely with your ZainCash wallet (IQD). Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ),
 				'desc_tip'    => true,
 			),
 			'icon_type'           => array(

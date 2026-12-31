@@ -60,7 +60,7 @@ final class WC_ZainCash_V2_Blocks_Support extends AbstractPaymentMethodType {
 	 */
 	public function get_payment_method_data() {
 		$title    = $this->gateway ? $this->gateway->get_title() : $this->get_setting( 'title', __( 'ZainCash', 'zaincash-v2-woocommerce' ) );
-		$desc     = $this->gateway ? $this->gateway->get_description() : $this->get_setting( 'description', __( 'Pay securely with your ZainCash wallet (IQD).', 'zaincash-v2-woocommerce' ) );
+		$desc     = $this->gateway ? $this->gateway->get_description() : $this->get_setting( 'description', __( 'Pay securely with your ZainCash wallet (IQD). Please note that the exchange rate adjusts based on the daily USD rate at the time of payment, and the final payment amount will be higher than the amount displayed on the website.', 'zaincash-v2-woocommerce' ) );
 		$icon_url = $this->gateway ? $this->gateway->get_icon_url() : ( ZC_V2_WC_PLUGIN_URL . 'assets/images/zaincash-logo.svg' );
 		$btns     = $this->gateway ? $this->gateway->get_button_urls() : array( 'active' => '', 'disabled' => '' );
 		return array(
