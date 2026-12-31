@@ -43,6 +43,19 @@ An open-source WooCommerce payment gateway plugin integrating directly with **Za
    - Switch **Environment** to `Production (Live)` and enter your Production `Client ID`, `Client Secret / API Key`, and `MSISDN`.
    - Share your **Production Webhook URL** (shown on the plugin settings page, e.g. `https://yourdomain.com/wc-api/wc_zaincash_v2_webhook/`) with the ZainCash onboarding team.
 
+## UAT Sandbox Test Credentials & Wallets (`docs.zaincash.iq`)
+
+- **UAT Base URL:** `https://pg-api-uat.zaincash.iq`
+- **Test Merchant Credentials:**
+  - **MSISDN:** `9647829744545`
+  - **Client ID:** `758055f4a8044779a35f6ceb69f858b3`
+  - **Client Secret:** `bibLCGTxVAig5To3OLLKPJQMlRR7Pefp`
+- **Test Customer Wallets** (PIN: `1111`, OTP: `111111`):
+  - `9647802999569`
+  - `9647829744432`
+  - `9647829744464`
+  - `9647829744474`
+
 ## Troubleshooting
 
 - **Cloudflare `HTTP 403 (Attention Required!)` on `/oauth2/token`:**

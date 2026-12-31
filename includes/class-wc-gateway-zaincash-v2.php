@@ -149,28 +149,58 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 			),
 			'icon_type'           => array(
 				'title'       => __( 'Checkout Icon', 'zaincash-v2-woocommerce' ),
-				'type'        => 'select',
-				'description' => __( 'Choose which icon from assets/images/ appears next to the ZainCash title.', 'zaincash-v2-woocommerce' ),
+				'type'        => 'zaincash_visual_picker',
+				'description' => __( 'Choose which icon appears next to the ZainCash title at checkout.', 'zaincash-v2-woocommerce' ),
 				'default'     => 'svg',
 				'options'     => array(
-					'svg'           => __( 'ZainCash Square Logo (zaincash-logo.svg)', 'zaincash-v2-woocommerce' ),
-					'png'           => __( 'ZainCash Square Logo PNG (zaincash-logo.png)', 'zaincash-v2-woocommerce' ),
-					'primary_btn'   => __( 'Primary Button Pill (primary-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'secondary_btn' => __( 'Secondary Button Pill (secondaryButton-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'none'          => __( 'No Icon', 'zaincash-v2-woocommerce' ),
+					'svg'           => array(
+						'label' => __( 'Logo SVG', 'zaincash-v2-woocommerce' ),
+						'image' => 'zaincash-logo.svg',
+					),
+					'png'           => array(
+						'label' => __( 'Logo PNG', 'zaincash-v2-woocommerce' ),
+						'image' => 'zaincash-logo.png',
+					),
+					'primary_btn'   => array(
+						'label' => __( 'Primary Pill', 'zaincash-v2-woocommerce' ),
+						'image' => 'primary-zaincash.svg',
+					),
+					'secondary_btn' => array(
+						'label' => __( 'Secondary Pill', 'zaincash-v2-woocommerce' ),
+						'image' => 'secondaryButton-zaincash.svg',
+					),
+					'none'          => array(
+						'label' => __( 'No Icon', 'zaincash-v2-woocommerce' ),
+						'image' => '',
+					),
 				),
 			),
 			'button_style'        => array(
 				'title'       => __( 'Pay with ZainCash Button', 'zaincash-v2-woocommerce' ),
-				'type'        => 'select',
-				'description' => __( 'Choose which custom Pay with ZainCash button design to show inside the checkout payment box (clicking it submits the real order).', 'zaincash-v2-woocommerce' ),
+				'type'        => 'zaincash_visual_picker',
+				'description' => __( 'Choose which Pay with ZainCash button design appears inside the checkout payment box (clicking it submits the real order).', 'zaincash-v2-woocommerce' ),
 				'default'     => 'primary',
 				'options'     => array(
-					'primary'            => __( 'Primary Button (primary-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'secondary'          => __( 'Secondary Button (secondaryButton-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'primary_disabled'   => __( 'Primary Disabled Style (primaryDisabled-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'secondary_disabled' => __( 'Secondary Disabled Style (secondaryDisabled-zaincash.svg)', 'zaincash-v2-woocommerce' ),
-					'none'               => __( 'None (use WooCommerce Place Order button only)', 'zaincash-v2-woocommerce' ),
+					'primary'            => array(
+						'label' => __( 'Primary Button', 'zaincash-v2-woocommerce' ),
+						'image' => 'primary-zaincash.svg',
+					),
+					'secondary'          => array(
+						'label' => __( 'Secondary Button', 'zaincash-v2-woocommerce' ),
+						'image' => 'secondaryButton-zaincash.svg',
+					),
+					'primary_disabled'   => array(
+						'label' => __( 'Primary Disabled', 'zaincash-v2-woocommerce' ),
+						'image' => 'primaryDisabled-zaincash.svg',
+					),
+					'secondary_disabled' => array(
+						'label' => __( 'Secondary Disabled', 'zaincash-v2-woocommerce' ),
+						'image' => 'secondaryDisabled-zaincash.svg',
+					),
+					'none'               => array(
+						'label' => __( 'Place Order Only', 'zaincash-v2-woocommerce' ),
+						'image' => '',
+					),
 				),
 			),
 			'use_zain_font'       => array(
@@ -316,35 +346,158 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 		);
 		parent::admin_options();
 		echo '<p><a href="' . esc_url( $test_url ) . '" class="button button-secondary">' . esc_html__( 'Test OAuth2 Connection (Save changes first)', 'zaincash-v2-woocommerce' ) . '</a></p>';
-		$this->render_assets_preview();
+		$this->render_uat_test_wallets_box();
 	}
 
 	/**
-	 * Render a preview of all icons/buttons available in assets/images/.
+	 * Render visual radio picker cards showing the actual icon/button images.
+	 *
+	 * @param string $key  Field key.
+	 * @param array  $data Field configuration.
+	 * @return string
 	 */
-	private function render_assets_preview() {
-		$items = array(
-			'zaincash-logo.svg'            => __( 'Logo SVG', 'zaincash-v2-woocommerce' ),
-			'zaincash-logo.png'            => __( 'Logo PNG', 'zaincash-v2-woocommerce' ),
-			'primary-zaincash.svg'         => __( 'Primary Button', 'zaincash-v2-woocommerce' ),
-			'primaryDisabled-zaincash.svg' => __( 'Primary Disabled', 'zaincash-v2-woocommerce' ),
-			'secondaryButton-zaincash.svg' => __( 'Secondary Button', 'zaincash-v2-woocommerce' ),
-			'secondaryDisabled-zaincash.svg' => __( 'Secondary Disabled', 'zaincash-v2-woocommerce' ),
+	public function generate_zaincash_visual_picker_html( $key, $data ) {
+		$field_key = $this->get_field_key( $key );
+		$defaults  = array(
+			'title'             => '',
+			'description'       => '',
+			'default'           => '',
+			'options'           => array(),
+			'custom_attributes' => array(),
 		);
-		echo '<div style="margin-top:16px;padding:12px 16px;background:#fff;border:1px solid #ccd0d4;border-radius:6px;max-width:860px;">';
-		echo '<h3 style="margin-top:0;">' . esc_html__( 'Available Icons & Buttons Preview', 'zaincash-v2-woocommerce' ) . '</h3>';
-		echo '<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;">';
-		foreach ( $items as $file => $label ) {
-			$url = $this->get_asset_image_url( $file );
-			if ( '' === $url ) {
-				continue;
-			}
-			echo '<div style="padding:8px 12px;background:#f6f7f7;border:1px solid #dcdcde;border-radius:6px;text-align:center;">';
-			echo '<img src="' . esc_url( $url ) . '" alt="' . esc_attr( $label ) . '" style="max-height:42px;width:auto;display:block;margin:0 auto 6px;" />';
-			echo '<span style="font-size:12px;color:#50575e;">' . esc_html( $label ) . '</span>';
-			echo '</div>';
+		$data      = wp_parse_args( $data, $defaults );
+		$current   = (string) $this->get_option( $key, $data['default'] );
+
+		ob_start();
+		?>
+		<tr valign="top">
+			<th scope="row" class="titledesc">
+				<label for="<?php echo esc_attr( $field_key ); ?>"><?php echo wp_kses_post( $data['title'] ); ?></label>
+			</th>
+			<td class="forminp">
+				<div class="zc-v2-picker-grid" data-picker="<?php echo esc_attr( $field_key ); ?>" style="display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;">
+					<?php foreach ( $data['options'] as $opt_val => $opt ) :
+						$label      = is_array( $opt ) && isset( $opt['label'] ) ? $opt['label'] : (string) $opt;
+						$image_file = is_array( $opt ) && isset( $opt['image'] ) ? $opt['image'] : '';
+						$img_url    = '' !== $image_file ? $this->get_asset_image_url( $image_file ) : '';
+						$is_checked = ( (string) $opt_val === $current );
+						$border     = $is_checked ? '2px solid #662d91' : '1px solid #dcdcde';
+						$bg         = $is_checked ? '#f5eefb' : '#ffffff';
+						?>
+						<label class="zc-v2-picker-card <?php echo $is_checked ? 'is-selected' : ''; ?>" style="display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;padding:10px 14px;min-width:110px;border:<?php echo esc_attr( $border ); ?>;background:<?php echo esc_attr( $bg ); ?>;border-radius:8px;cursor:pointer;box-sizing:border-box;transition:all .15s ease;">
+							<input type="radio" name="<?php echo esc_attr( $field_key ); ?>" value="<?php echo esc_attr( $opt_val ); ?>" <?php checked( $is_checked, true ); ?> style="position:absolute;opacity:0;pointer-events:none;" />
+							<?php if ( '' !== $img_url ) : ?>
+								<img src="<?php echo esc_url( $img_url ); ?>" alt="<?php echo esc_attr( $label ); ?>" style="max-height:42px;max-width:190px;width:auto;display:block;" />
+							<?php else : ?>
+								<span style="display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 12px;border:1px dashed #a7aaad;border-radius:6px;color:#646970;font-size:12px;"><?php esc_html_e( 'Disabled / None', 'zaincash-v2-woocommerce' ); ?></span>
+							<?php endif; ?>
+							<span style="font-size:12px;font-weight:600;color:#1d2327;text-align:center;"><?php echo esc_html( $label ); ?></span>
+						</label>
+					<?php endforeach; ?>
+				</div>
+				<?php if ( ! empty( $data['description'] ) ) : ?>
+					<p class="description" style="margin-top:8px;"><?php echo wp_kses_post( $data['description'] ); ?></p>
+				<?php endif; ?>
+				<script>
+				(function(){
+					if (window.zcV2PickerBound) return;
+					window.zcV2PickerBound = true;
+					document.addEventListener('change', function(e){
+						var input = e.target;
+						if (!input || input.type !== 'radio') return;
+						var grid = input.closest && input.closest('.zc-v2-picker-grid');
+						if (!grid) return;
+						grid.querySelectorAll('.zc-v2-picker-card').forEach(function(card){
+							var r = card.querySelector('input[type="radio"]');
+							var active = r && r.checked;
+							card.style.border = active ? '2px solid #662d91' : '1px solid #dcdcde';
+							card.style.background = active ? '#f5eefb' : '#ffffff';
+						});
+					});
+				})();
+				</script>
+			</td>
+		</tr>
+		<?php
+		return ob_get_clean();
+	}
+
+	/**
+	 * Validate visual picker field value against allowed option keys.
+	 *
+	 * @param string $key   Field key.
+	 * @param mixed  $value Submitted value.
+	 * @return string
+	 */
+	public function validate_zaincash_visual_picker_field( $key, $value ) {
+		$fields = $this->get_form_fields();
+		$val    = sanitize_text_field( (string) $value );
+		if ( isset( $fields[ $key ]['options'] ) && array_key_exists( $val, $fields[ $key ]['options'] ) ) {
+			return $val;
 		}
-		echo '</div></div>';
+		return isset( $fields[ $key ]['default'] ) ? (string) $fields[ $key ]['default'] : '';
+	}
+
+	/**
+	 * Render official ZainCash UAT sandbox merchant credentials and test customer wallets table.
+	 */
+	private function render_uat_test_wallets_box() {
+		$wallets = array(
+			array( 'label' => '#1', 'msisdn' => '9647802999569', 'pin' => '1111', 'otp' => '111111' ),
+			array( 'label' => '#2', 'msisdn' => '9647829744432', 'pin' => '1111', 'otp' => '111111' ),
+			array( 'label' => '#3', 'msisdn' => '9647829744464', 'pin' => '1111', 'otp' => '111111' ),
+			array( 'label' => '#4', 'msisdn' => '9647829744474', 'pin' => '1111', 'otp' => '111111' ),
+		);
+		?>
+		<div style="margin-top:18px;padding:14px 18px;background:#fff;border:1px solid #ccd0d4;border-radius:6px;max-width:860px;">
+			<h3 style="margin-top:0;margin-bottom:8px;"><?php esc_html_e( 'ZainCash UAT (Sandbox) Test Credentials & Test Wallets', 'zaincash-v2-woocommerce' ); ?></h3>
+			<p style="margin-top:0;color:#50575e;">
+				<?php esc_html_e( 'Official test credentials and customer wallets from docs.zaincash.iq for Test / UAT mode (https://pg-api-uat.zaincash.iq):', 'zaincash-v2-woocommerce' ); ?>
+			</p>
+			<table class="widefat striped" style="margin-bottom:14px;">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'UAT Merchant Field', 'zaincash-v2-woocommerce' ); ?></th>
+						<th><?php esc_html_e( 'Value', 'zaincash-v2-woocommerce' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><strong>MSISDN</strong></td>
+						<td><code>9647829744545</code></td>
+					</tr>
+					<tr>
+						<td><strong>Client ID</strong></td>
+						<td><code>758055f4a8044779a35f6ceb69f858b3</code></td>
+					</tr>
+					<tr>
+						<td><strong>Client Secret / API Key</strong></td>
+						<td><code>bibLCGTxVAig5To3OLLKPJQMlRR7Pefp</code></td>
+					</tr>
+				</tbody>
+			</table>
+			<table class="widefat striped">
+				<thead>
+					<tr>
+						<th><?php esc_html_e( 'Test Customer Wallet', 'zaincash-v2-woocommerce' ); ?></th>
+						<th><?php esc_html_e( 'Wallet MSISDN', 'zaincash-v2-woocommerce' ); ?></th>
+						<th><?php esc_html_e( 'PIN', 'zaincash-v2-woocommerce' ); ?></th>
+						<th><?php esc_html_e( 'OTP', 'zaincash-v2-woocommerce' ); ?></th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach ( $wallets as $w ) : ?>
+						<tr>
+							<td><?php echo esc_html( $w['label'] ); ?></td>
+							<td><code><?php echo esc_html( $w['msisdn'] ); ?></code></td>
+							<td><code><?php echo esc_html( $w['pin'] ); ?></code></td>
+							<td><code><?php echo esc_html( $w['otp'] ); ?></code></td>
+						</tr>
+					<?php endforeach; ?>
+				</tbody>
+			</table>
+		</div>
+		<?php
 	}
 
 	/**
