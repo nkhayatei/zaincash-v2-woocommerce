@@ -180,9 +180,9 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 				),
 			),
 			'button_style'        => array(
-				'title'       => __( 'Pay with ZainCash Button', 'zaincash-v2-woocommerce' ),
+				'title'       => __( 'Pay with ZainCash Badge', 'zaincash-v2-woocommerce' ),
 				'type'        => 'zaincash_visual_picker',
-				'description' => __( 'Choose which Pay with ZainCash button design appears inside the checkout payment box (clicking it submits the real order).', 'zaincash-v2-woocommerce' ),
+				'description' => __( 'Choose which Pay with ZainCash graphic appears inside the checkout payment box (non-clickable visual badge; order is submitted via Place Order).', 'zaincash-v2-woocommerce' ),
 				'default'     => 'primary',
 				'options'     => array(
 					'primary'            => array(
@@ -613,7 +613,7 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 	}
 
 	/**
-	 * Render payment description and dedicated Pay with ZainCash button in Classic Checkout.
+	 * Render payment description and non-clickable Pay with ZainCash visual badge in Classic Checkout.
 	 */
 	public function payment_fields() {
 		$description = $this->get_description();
@@ -625,52 +625,8 @@ class WC_Gateway_ZainCash_V2 extends WC_Payment_Gateway {
 		if ( '' !== $btns['active'] ) {
 			$alt = esc_attr__( 'Pay with ZainCash', 'zaincash-v2-woocommerce' );
 			echo '<div class="zc-v2-pay-btn-wrap" style="margin-top:10px;">';
-			echo '<button type="button" class="zc-v2-pay-btn" data-active-src="' . esc_url( $btns['active'] ) . '" data-disabled-src="' . esc_url( $btns['disabled'] ) . '" style="background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;">';
-			echo '<img src="' . esc_url( $btns['active'] ) . '" alt="' . $alt . '" style="max-height:46px;height:46px;width:auto;display:block;" />';
-			echo '</button>';
+			echo '<img src="' . esc_url( $btns['active'] ) . '" alt="' . $alt . '" style="max-height:46px;height:46px;width:auto;display:block;pointer-events:none;user-select:none;" />';
 			echo '</div>';
-			?>
-			<script>
-			(function(){
-				if (window.zcV2ClassicBtnBound) return;
-				window.zcV2ClassicBtnBound = true;
-				document.addEventListener('click', function(e){
-					var btn = e.target.closest && e.target.closest('.zc-v2-pay-btn');
-					if (!btn || btn.disabled) return;
-					e.preventDefault();
-					var img = btn.querySelector('img');
-					var disabledSrc = btn.getAttribute('data-disabled-src');
-					if (img && disabledSrc) { img.src = disabledSrc; }
-					btn.disabled = true;
-					btn.style.cursor = 'wait';
-					var placeOrder = document.querySelector('#place_order');
-					if (placeOrder) {
-						placeOrder.click();
-					} else {
-						var form = btn.closest('form');
-						if (form) form.submit();
-					}
-					setTimeout(function(){
-						var activeSrc = btn.getAttribute('data-active-src');
-						if (img && activeSrc) { img.src = activeSrc; }
-						btn.disabled = false;
-						btn.style.cursor = 'pointer';
-					}, 4000);
-				});
-				if (window.jQuery) {
-					jQuery(document.body).on('checkout_error', function(){
-						document.querySelectorAll('.zc-v2-pay-btn').forEach(function(btn){
-							var img = btn.querySelector('img');
-							var activeSrc = btn.getAttribute('data-active-src');
-							if (img && activeSrc) { img.src = activeSrc; }
-							btn.disabled = false;
-							btn.style.cursor = 'pointer';
-						});
-					});
-				}
-			})();
-			</script>
-			<?php
 		}
 	}
 

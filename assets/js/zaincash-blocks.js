@@ -36,29 +36,11 @@
 		if ( settings.buttonUrl ) {
 			children.push(
 				createElement( 'div', { key: 'btn-wrap', style: { marginTop: '10px' } },
-					createElement( 'button', {
-						type: 'button',
-						onClick: function ( e ) {
-							e.preventDefault();
-							var btn = e.currentTarget;
-							var img = btn.querySelector( 'img' );
-							if ( img && settings.buttonDisabledUrl ) {
-								img.src = settings.buttonDisabledUrl;
-								setTimeout( function () { img.src = settings.buttonUrl; }, 4000 );
-							}
-							var submitBtn = document.querySelector( '.wc-block-components-checkout-place-order-button' );
-							if ( submitBtn ) {
-								submitBtn.click();
-							}
-						},
-						style: { background: 'none', border: 0, padding: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center' }
-					},
-						createElement( 'img', {
-							src: settings.buttonUrl,
-							alt: 'Pay with ZainCash',
-							style: { maxHeight: '46px', height: '46px', width: 'auto', display: 'block' }
-						} )
-					)
+					createElement( 'img', {
+						src: settings.buttonUrl,
+						alt: 'Pay with ZainCash',
+						style: { maxHeight: '46px', height: '46px', width: 'auto', display: 'block', pointerEvents: 'none', userSelect: 'none' }
+					} )
 				)
 			);
 		}
